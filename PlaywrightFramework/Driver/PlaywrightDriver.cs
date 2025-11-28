@@ -5,9 +5,20 @@ namespace PlaywrightFramework.Driver;
 
 public class PlaywrightDriver
 {
-    public async Task<IPage> InitializePlaywrightAsync(TestSettings testSettings)
+    public IBrowser Browser;
+    public IBrowserContext BrowserContext;
+    private readonly TestSettings _testSettings;
+    public Task<IPage> Page;
+
+    public PlaywrightDriver(TestSettings testSetings)
     {
-        var browserContext = await GetBrowserAsync(testSettings);
+        _testSettings = testSetings;
+        Page = Task.Run(() => InitializePlaywrightAsync());
+    }
+    
+    private async Task<IPage> InitializePlaywrightAsync()
+    {
+        var browserContext = await GetBrowserAsync(_testSettings);
         var page = await browserContext.NewPageAsync();
 
         await page.GotoAsync("http://localhost:5173/");
@@ -15,7 +26,7 @@ public class PlaywrightDriver
         return page;
     }
 
-    public async Task<IBrowser> GetBrowserAsync(TestSettings testSettings)
+    private async Task<IBrowser> GetBrowserAsync(TestSettings testSettings)
     {
         var playwrightDriver = await Playwright.CreateAsync();
 

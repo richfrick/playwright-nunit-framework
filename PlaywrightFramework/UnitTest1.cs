@@ -6,13 +6,9 @@ namespace PlaywrightFramework;
 
 public class Tests
 {
+    private PlaywrightDriver _driver;
     [SetUp]
-    public void Setup()
-    {
-    }
-
-    [Test]
-    public async Task Test1()
+    public async Task Setup()
     {
         TestSettings testSettings = new TestSettings
         {
@@ -20,11 +16,19 @@ public class Tests
             Headless = false,
             DriverType = DriverType.Edge,
         };
-        
-        PlaywrightDriver driver = new PlaywrightDriver();
-        var page = await driver.InitializePlaywrightAsync(testSettings);
-        
-        //await page.ClickAsync("football");
 
+        _driver = new PlaywrightDriver(testSettings);
+    }
+
+    [Test]
+    public async Task Test1()
+    {
+        await _driver.Page.Result.Locator("[href=\"/articles?topic=football\"]").ClickAsync();
+    }
+
+    [TearDown]
+    public void teardown()
+    {
+        
     }
 }
